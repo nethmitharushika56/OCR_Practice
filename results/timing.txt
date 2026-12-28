@@ -1,0 +1,7 @@
+digital median 0.04s max 0.05s
+clean median 3.23s max 3.77s
+phone median 5.64s max 6.01s
+sideways median 8.51s max 9.20s
+clean-up on {'digital': 0.942, 'clean': 0.938, 'low_res': 0.923, 'skewed': 0.918, 'noisy': 0.769, 'phone': 0.872, 'sideways': 0.938} scan mean 0.893
+off {'digital': 0.942, 'clean': 0.938, 'low_res': 0.918, 'skewed': 0.771, 'noisy': 0.094, 'phone': 0.135, 'sideways': 0.058} scan mean 0.486
+{'name': 0.714, 'email': 0.964, 'phone': 0.964, 'address': 0.714, 'town': 0.714, 'linkedin': 0.929, 'titles': 0.952, 'companies': 0.929, 'years': 0.964, 'quals': 0.964, 'schools': 1.0, 'skills': 0.89, 'industry': 1.0}

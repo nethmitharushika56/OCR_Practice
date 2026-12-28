@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV reader</title>
+<style>
+:root{--ink:#1c2430;--soft:#5b6675;--line:#d5dbe3;--bg:#f4f6f8;--card:#fff;--accent:#0b6b5d;--warn:#8a4b00;--warnbg:#fff4e0}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:24px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 12px}
+nav button{background:none;border:0;padding:6px 10px;color:var(--soft);cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+main{max-width:1180px;margin:24px auto;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:20px}
+#drop{border:2px dashed #aab4c0;text-align:center;padding:30px;cursor:pointer;display:block}
+#drop.over,#drop:focus-within{border-color:var(--accent);background:#eef7f5}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.muted{color:var(--soft)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 16px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+label.f{display:block;font-size:13px;color:var(--soft)}
+input[type=text],textarea,select{width:100%;font:inherit;color:var(--ink);padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:#fff}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+.btn{font:inherit;padding:8px 16px;border-radius:5px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.quiet{background:#fff;color:var(--ink);border-color:var(--line)}.btn:disabled{opacity:.5;cursor:default}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:10px 14px;margin:0 0 16px}
+.warn p{margin:2px 0}.row{border-top:1px solid var(--line);padding:14px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace;max-height:620px;overflow:auto;margin:0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;font-size:13px;color:var(--soft)}
+.scroll{overflow-x:auto}.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+</style>
+</head>
+<body>
+<header><h1>CV reader</h1>
+<nav role="tablist"><button role="tab" id="tRead" aria-selected="true">Read a CV</button><button role="tab" id="tList" aria-selected="false">Candidates</button></nav></header>
+<main>
+<section id="read">
+  <div class="card">
+    <label id="drop"><input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp"><strong>Choose a CV</strong> or drop it here<br><span class="muted">PDF, PNG, JPG, TIFF or WEBP, up to 10 MB</span></label>
+    <div class="bar"><span class="muted">OCR and offline field extraction</span><span id="msg" role="status" class="muted"></span></div>
+  </div>
+  <div id="result" hidden></div>
+</section>
+<section id="list" hidden><div class="card"><h2>Saved candidates</h2><label class="f" for="q">Search by name, skill or job title</label><input type="text" id="q"><div class="scroll" id="rows" style="margin-top:14px"></div></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// Text only ever enters the page as text, so nothing inside a CV can run as code.
+function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
+const say = t => { $('msg').textContent = t; };
+let form = null;
+
+function field(label, value, long) {
+  const input = el(long ? 'textarea' : 'input', { value: value || '' });
+  if (!long) input.type = 'text';
+  return { input, node: el('label', { className: 'f' }, label, input), get: () => input.value.trim() || null };
+}
+async function call(url, opts) {
+  const r = await fetch(url, opts);
+  const body = r.status === 204 ? null : await r.json().catch(() => null);
+  if (!r.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : 'The request failed.');
+  return body;
+}
+async function send(file) {
+  if (!file) return;
+  $('result').hidden = true; say(`Reading ${file.name}…`);
+  const data = new FormData(); data.append('file', file);
+  try { show(await call('/api/cv/parse', { method: 'POST', body: data })); say(''); }
+  catch (e) { say(e.message); }
+  $('file').value = '';
+}
+const LABELS = { first_name: 'First name', last_name: 'Last name', email: 'Email', contact_number: 'Contact number', address: 'Address', town: 'Town', linkedin: 'LinkedIn', industry: 'Industry' };
+function show(r) {
+  const c = r.candidate; form = {};
+  const personal = el('div', { className: 'grid' });
+  for (const [k, l] of Object.entries(LABELS)) { form[k] = field(l, c[k]); personal.append(form[k].node); }
+  form.summary = field('Summary', c.summary, true);
+  form.technical_skills = field('Technical skills, separated by commas', c.technical_skills.join(', '), true);
+  form.professional_skills = field('Professional skills, separated by commas', c.professional_skills.join(', '), true);
+  const group = (items, spec) => items.map(it => { const f = {}; const g = el('div', { className: 'grid' });
+    for (const [k, l] of Object.entries(spec)) { f[k] = field(l, it[k]); g.append(f[k].node); } f.box = g; f.extra = it; return f; });
+  form.experience = group(c.experience, { title: 'Job title', company: 'Company', start: 'Start', end: 'End' });
+  form.education = group(c.education, { qualification: 'Qualification', institution: 'Institution', start: 'Start', end: 'End' });
+  const save = el('button', { className: 'btn', textContent: 'Save candidate' });
+  save.onclick = async () => { save.disabled = true;
+    try { await call('/api/candidates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collect()) }); save.textContent = 'Candidate saved'; }
+    catch (e) { save.disabled = false; say(e.message); } };
+  const json = el('button', { className: 'btn quiet', textContent: 'Download JSON' });
+  json.onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(collect(), null, 2)], { type: 'application/json' })), download: 'candidate.json' }); a.click(); URL.revokeObjectURL(a.href); };
+  const how = r.pages.map(p => `page ${p.page}: ` + (p.source === 'ocr' ? `OCR, ${Math.round(p.confidence)}% confidence` : 'text layer')).join('; ');
+  const left = el('div', {},
+    r.warnings.length ? el('div', { className: 'warn' }, ...r.warnings.map(w => el('p', { textContent: w }))) : null,
+    el('div', { className: 'card' }, el('h2', { textContent: 'Personal details' }), personal),
+    el('div', { className: 'card' }, el('h2', { textContent: `Work experience: ${r.total_years_experience} years` }), ...form.experience.map(f => el('div', { className: 'row' }, f.box, f.extra.description ? el('p', { className: 'muted', textContent: f.extra.description }) : null))),
+    el('div', { className: 'card' }, el('h2', { textContent: 'Education' }), ...form.education.map(f => el('div', { className: 'row' }, f.box))),
+    el('div', { className: 'card' }, el('h2', { textContent: 'Skills and summary' }), form.technical_skills.node, form.professional_skills.node, form.summary.node, el('div', { className: 'bar' }, save, json)));
+  const right = el('div', { className: 'card' }, el('h2', { textContent: 'Text that was read' }), el('p', { className: 'muted', textContent: how }), el('pre', { textContent: r.raw_text }));
+  $('result').replaceChildren(el('div', { className: 'cols' }, left, right)); $('result').hidden = false;
+}
+function collect() {
+  const out = {}; for (const k of [...Object.keys(LABELS), 'summary']) out[k] = form[k].get();
+  for (const k of ['technical_skills', 'professional_skills']) out[k] = (form[k].get() || '').split(',').map(s => s.trim()).filter(Boolean);
+  out.experience = form.experience.map(f => ({ title: f.title.get(), company: f.company.get(), start: f.start.get(), end: f.end.get(), description: f.extra.description }));
+  out.education = form.education.map(f => ({ qualification: f.qualification.get(), institution: f.institution.get(), start: f.start.get(), end: f.end.get() }));
+  return out;
+}
+async function list() {
+  try {
+    const items = await call('/api/candidates?q=' + encodeURIComponent($('q').value));
+    if (!items.length) { $('rows').replaceChildren(el('p', { className: 'muted', textContent: $('q').value ? 'No candidate matches this search.' : 'No candidates yet. Read a CV and save it to see it here.' })); return; }
+    const cols = ['Name', 'Email', 'Town', 'Industry', 'Years', 'Skills', ''];
+    $('rows').replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...cols.map(t => el('th', { textContent: t })))), el('tbody', {}, ...items.map(c => {
+      const del = el('button', { className: 'btn quiet', textContent: 'Delete' });
+      del.onclick = async () => { if (confirm(`Delete ${c.first_name || ''} ${c.last_name || ''}? This cannot be undone.`)) { await call('/api/candidates/' + c.id, { method: 'DELETE' }); list(); } };
+      return el('tr', {}, ...[`${c.first_name || ''} ${c.last_name || ''}`, c.email, c.town, c.industry, c.total_years, c.skills].map(v => el('td', { textContent: v ?? '' })), el('td', {}, del)); }))));
+  } catch (e) { $('rows').textContent = e.message; }
+}
+function tab(name) { for (const [t, s] of [['tRead', 'read'], ['tList', 'list']]) { $(t).setAttribute('aria-selected', s === name); $(s).hidden = s !== name; } if (name === 'list') list(); }
+$('tRead').onclick = () => tab('read'); $('tList').onclick = () => tab('list'); $('q').oninput = list;
+$('file').onchange = e => send(e.target.files[0]);
+for (const ev of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.toggle('over', ev === 'dragover'); if (ev === 'drop') send(e.dataTransfer.files[0]); });
+call('/api/status').then(s => { if (!s.ocr) say('Tesseract is not installed, so scanned CVs cannot be read.'); });
+</script>
+</body>
+</html>

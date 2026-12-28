@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+.env
+samples/out/
+.pytest_tmp/

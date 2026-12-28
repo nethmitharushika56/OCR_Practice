@@ -1,0 +1,22 @@
+final, image clean-up on, 4 CVs
+               name    email    phone  address     town linkedin   titles companie    years    quals  schools   skills industry     ALL    sec
+digital         75%     100%     100%      75%      75%     100%     100%     100%     100%     100%     100%     100%     100%   94.2%   0.08
+clean           75%     100%     100%      75%      75%     100%     100%     100%     100%     100%     100%      94%     100%   93.8%   9.26
+low_res         75%     100%     100%      75%      75%     100%     100%     100%     100%      75%     100%     100%     100%   92.3%   9.36
+skewed          75%     100%     100%      75%      75%      75%     100%     100%     100%     100%     100%      94%     100%   91.8%  13.26
+noisy           50%      75%      75%      50%      50%     100%      92%      75%      75%     100%     100%      58%     100%   76.9%  10.51
+phone           75%     100%     100%      75%      75%      75%      75%      75%     100%     100%     100%      83%     100%   87.2%  10.03
+sideways        75%     100%     100%      75%      75%     100%     100%     100%     100%     100%     100%      94%     100%   93.8%  20.00
+final1_logistics skewed {'linkedin': 'linkedin.com/in/nannah-brandt-example'}
+final1_logistics phone {'linkedin': 'linkedin.com/in/nannah-brandt-example'}
+final2_hr_sidebar noisy {'name': ('Competencies', 'ae'), 'email': None, 'phone': '01632 960 13', 'address': None, 'town': None, 'skills': []}
+final2_hr_sidebar phone {'titles': ['Onboarding HR Officer', 'Hobbies F BR Assistant'], 'companies': ['Payroll Gower Housing Trust', 'Rugby Tawe Valley Council'], 'skills': ['conflict resolution']}
+final3_data digital {'name': ('Wei', 'Tan'), 'address': None, 'town': None}
+final3_data clean {'name': ('Wei', 'Tan'), 'address': None, 'town': None, 'skills': ['Python', 'SQL', 'Tableau', 'Power Bl']}
+final3_data low_res {'name': ('Wei', 'Tan'), 'address': None, 'town': None}
+final3_data skewed {'name': ('Wei', 'Tan'), 'address': None, 'town': None, 'skills': ['Python', 'SQL', 'Tableau', 'Power Bl']}
+final3_data noisy {'name': ('Wei', 'Tan'), 'address': None, 'town': None}
+final3_data phone {'name': ('Wei', 'Tan'), 'address': None, 'town': None}
+final3_data sideways {'name': ('Wei', 'Tan'), 'address': None, 'town': None, 'skills': ['Python', 'SQL', 'Tableau', 'Power Bl']}
+final4_support low_res {'quals': [None]}
+final4_support noisy {'titles': ['Shop Assistant'], 'companies': [None], 'years': 3.0, 'skills': ['Azure', 'communication', 'customer service']}

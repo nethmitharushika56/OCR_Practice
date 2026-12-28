@@ -1,0 +1,25 @@
+holdout, image clean-up on, 5 CVs
+               name    email    phone  address     town linkedin   titles companie    years    quals  schools   skills industry     ALL    sec
+digital        100%     100%     100%     100%     100%     100%      80%      80%      80%      80%     100%     100%     100%   93.8%   0.06
+clean          100%     100%     100%     100%     100%     100%     100%     100%     100%      80%     100%     100%     100%   98.5%   5.95
+low_res         80%      60%      80%      80%      80%      80%      88%      80%      80%      80%      80%      98%     100%   82.0%   5.37
+skewed         100%      80%     100%     100%     100%      80%     100%     100%     100%      80%     100%     100%     100%   95.4%   9.72
+noisy          100%      80%     100%     100%     100%      60%      86%      86%      80%      80%     100%      96%     100%   89.8%   9.64
+phone           80%      80%      80%      80%      80%      80%     100%     100%     100%      80%     100%      96%     100%   88.9%   9.17
+sideways       100%      80%     100%     100%     100%      60%     100%     100%     100%      80%     100%      96%     100%   93.5%  18.33
+hold1_marketing skewed {'linkedin': 'linkedin.com/in/sofia-lindqvist-example'}
+hold1_marketing noisy {'linkedin': 'linkedin.com/in/sofia-lindqvist-example', 'titles': ['Marketing Coordinator', 'Marketing Intern'], 'companies': ['Brightside Media', 'City Arts Trust'], 'years': 4.7}
+hold1_marketing sideways {'linkedin': 'linkedin.com/in/sofia-lindqvist-example'}
+hold2_teacher low_res {'phone': '029 2016 0456'}
+hold3_sidebar_dev digital {'quals': [None]}
+hold3_sidebar_dev clean {'quals': [None]}
+hold3_sidebar_dev low_res {'name': ('fe', 'Nair'), 'email': None, 'linkedin': 'linkedin.com/in/priya-n', 'titles': ['\\ Backend Developer', 'Collaboration a Junior Developer', 'Malayata Education'], 'companies': ['Kubernetas: ~ Coral Payments Pvt', None, 'English'], 'years': 13.0, 'quals': [], 'schools': [], 'skills': ['Java', 'MySQL', 'Kubernetes', 'AWS', 'collaboration']}
+hold3_sidebar_dev skewed {'email': 'priya.nair@example.co', 'quals': [None]}
+hold3_sidebar_dev noisy {'email': None, 'linkedin': None, 'quals': [None], 'skills': ['Java', 'MySQL', 'Kubernetes', 'AWS']}
+hold3_sidebar_dev phone {'email': None, 'phone': None, 'address': None, 'town': None, 'linkedin': None, 'quals': [None], 'skills': ['Java', 'MySQL', 'Kubernetes', 'AWS']}
+hold3_sidebar_dev sideways {'email': None, 'linkedin': 'linkedin.com/in/\nLanguages', 'quals': [None], 'skills': ['Java', 'MySQL', 'Kubernetes', 'AWS']}
+hold4_site low_res {'address': None, 'town': None}
+hold5_retail digital {'titles': [], 'companies': [], 'years': 0.0}
+hold5_retail low_res {'email': 'vdm@example.com'}
+hold5_retail noisy {'titles': ['STORE MANAGER', 'Cape Town'], 'companies': ['Clothing', 'Marula Clothing']}
+hold5_retail phone {'name': ('Marula', 'Clothing')}
